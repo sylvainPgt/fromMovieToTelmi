@@ -23,6 +23,7 @@ Exemple :
 """
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -140,6 +141,17 @@ def file_title(audio: Path, book_stem: str | None) -> str:
     return name.strip(" -_.") or audio.stem
 
 
+def common_stem(files: list[Path]) -> str | None:
+    """Début de nom partagé par tous les fichiers, coupé sur un « - ».
+
+    « Titre [ASIN] - 0001 - A » et « Titre [ASIN] - 0002 - B » partagent
+    « Titre [ASIN] - » ; « 1 - A » et « 2 - B » ne partagent rien.
+    """
+    shared = os.path.commonprefix([f.stem for f in files])
+    cut = shared.rfind(" - ")
+    return shared[:cut + 3] if cut > 0 else None
+
+
 def extract_cover(audio: Path, destination: Path) -> bool:
     """Extrait la couverture incrustée dans le fichier audio, s'il y en a une."""
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -227,7 +239,7 @@ def load_book(path: Path, workdir: Path) -> dict:
         # devient un chapitre du livre
         audio = workdir / "livre_complet.mka"
         concat_files(files, audio)
-        book_stem = re.split(r"\s+-\s+\d", files[0].stem)[0]
+        book_stem = common_stem(files)
         chapters, position = [], 0.0
         for file in files:
             length = media_duration(file)
