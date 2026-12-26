@@ -8,17 +8,35 @@ Exemple :
 """
 
 import argparse
+import subprocess
 import sys
 from pathlib import Path
 
-from moviepy import VideoFileClip
+from ffmpeg_tools import ffmpeg_path
 
 
 def extract_audio(video_path: Path, audio_path: Path) -> None:
-    with VideoFileClip(str(video_path)) as video:
-        if video.audio is None:
+    if video_path.resolve() == audio_path.resolve():
+        raise RuntimeError("Le fichier audio de sortie doit différer de la vidéo.")
+    # Même fréquence et stéréo que la lecture audio par défaut de MoviePy ;
+    # FFmpeg choisit le codec selon l'extension du fichier de sortie.
+    result = subprocess.run(
+        [
+            ffmpeg_path(), "-hide_banner", "-y", "-i", str(video_path),
+            "-map", "0:a:0", "-vn", "-ar", "44100", "-ac", "2",
+            str(audio_path),
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+        errors="replace",
+    )
+    if result.returncode != 0:
+        if "matches no streams" in result.stderr:
             raise RuntimeError("Cette vidéo ne contient pas de piste audio.")
-        video.audio.write_audiofile(str(audio_path))
+        raise RuntimeError(f"Extraction audio impossible :\n{result.stderr[-1000:]}")
+    if not audio_path.is_file() or audio_path.stat().st_size == 0:
+        raise RuntimeError("Le fichier audio n'a pas été créé.")
 
 
 def main() -> None:
