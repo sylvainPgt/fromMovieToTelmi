@@ -34,16 +34,25 @@ def venv_python() -> Path:
 
 
 def check_python_version() -> None:
-    if sys.version_info >= (3, 10):
+    if sys.version_info >= (3, 11):
         return
     say(f"Python {sys.version_info.major}.{sys.version_info.minor} est trop ancien : "
-        "il faut la version 3.10 ou plus récente.")
+        "il faut la version 3.11 ou plus récente.")
     say("Téléchargez-la sur https://www.python.org/downloads/ puis relancez.")
     sys.exit(1)
 
 
 def ensure_venv() -> None:
     if venv_python().is_file():
+        # Un environnement déjà créé peut utiliser un Python plus ancien
+        # que celui qui lance ce fichier. Pillow 13 exige Python 3.11+.
+        result = subprocess.run(
+            [str(venv_python()), "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
+        )
+        if result.returncode != 0:
+            say("L'environnement .venv utilise un Python incompatible (3.11 minimum).")
+            say("Fermez l'application, renommez le dossier .venv, puis relancez.")
+            sys.exit(1)
         return
     say("Premier lancement : préparation d'un environnement Python isolé...")
     try:

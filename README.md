@@ -12,7 +12,7 @@ Deux étapes, et la seconde ne se fait qu'une fois.
 
 ### 1. Installez Python (une seule fois)
 
-Téléchargez-le sur [python.org/downloads](https://www.python.org/downloads/) et lancez l'installateur.
+Installez **Python 3.11 ou plus récent** depuis [python.org/downloads](https://www.python.org/downloads/). Pillow 13 exige cette version minimale.
 
 > **Sous Windows, cochez la case « Add python.exe to PATH »** sur le premier écran de l'installateur. C'est la seule chose à ne pas rater.
 
@@ -52,6 +52,22 @@ Si l'application trouve le dossier de Telmi Sync sur votre ordinateur, elle vous
 Tout est écrit dans un dossier `<nom_du_film>_telmi/` à côté de votre film.
 
 ## 🔧 En cas de problème
+
+**Mise à jour d'une ancienne installation MoviePy** — MoviePy 2.2.1 exige
+Pillow < 12. L'application utilise maintenant FFmpeg à la place de MoviePy
+et exige Pillow 13 ou plus. Si vous avez déjà utilisé le projet, fermez
+l'application, renommez le dossier `.venv` en `.venv-ancien` et relancez :
+la nouvelle installation se fait dans un environnement propre. Ne supprimez
+l'ancien dossier qu'après avoir confirmé que tout fonctionne.
+
+Pour conserver les composants de transcription déjà installés (optionnels),
+vous pouvez à la place désinstaller MoviePy **uniquement dans le .venv du projet**,
+puis relancer l'application :
+
+```bash
+.venv\Scripts\python -m pip uninstall moviepy    # Windows
+.venv/bin/python -m pip uninstall moviepy       # macOS, Linux
+```
 
 **« Python n'est pas installé » alors que je viens de l'installer** — la case « Add python.exe to PATH » n'a pas été cochée. Relancez l'installateur de Python, choisissez *Modify*, et cochez-la. Ou plus simple : désinstallez et réinstallez en la cochant.
 

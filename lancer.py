@@ -34,16 +34,25 @@ def venv_python() -> Path:
 
 
 def check_python_version() -> None:
-    if sys.version_info >= (3, 10):
+    if sys.version_info >= (3, 11):
         return
     say(f"Python {sys.version_info.major}.{sys.version_info.minor} est trop ancien : "
-        "il faut la version 3.10 ou plus récente.")
+        "il faut la version 3.11 ou plus récente.")
     say("Téléchargez-la sur https://www.python.org/downloads/ puis relancez.")
     sys.exit(1)
 
 
 def ensure_venv() -> None:
     if venv_python().is_file():
+        # Un environnement déjà créé peut utiliser un Python plus ancien
+        # que celui qui lance ce fichier. Pillow 13 exige Python 3.11+.
+        result = subprocess.run(
+            [str(venv_python()), "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
+        )
+        if result.returncode != 0:
+            say("L'environnement .venv utilise un Python incompatible (3.11 minimum).")
+            say("Fermez l'application, renommez le dossier .venv, puis relancez.")
+            sys.exit(1)
         return
     say("Premier lancement : préparation d'un environnement Python isolé...")
     try:
@@ -68,6 +77,21 @@ def ensure_requirements() -> None:
     say("Cela prend quelques minutes et ne se fait qu'une seule fois.")
     say()
     python = str(venv_python())
+    # Les anciens environnements contiennent MoviePy 2.2.1, qui impose
+    # Pillow < 12. Ne pas casser les dépendances ni supprimer des paquets
+    # installés par l'utilisateur dans son environnement existant.
+    check_moviepy = (
+        "import importlib.metadata as m, sys; "
+        "requirements = next((d.requires or [] for d in m.distributions() "
+        "if (d.metadata.get('Name') or '').lower() == 'moviepy'), []); "
+        "sys.exit(any(r.lower().startswith('pillow') and '<12' in r.replace(' ', '') "
+        "for r in requirements))"
+    )
+    if subprocess.run([python, "-c", check_moviepy]).returncode != 0:
+        say("Cet ancien .venv contient MoviePy, incompatible avec Pillow 13.")
+        say("Renommez le dossier .venv (conservé en sauvegarde), puis relancez.")
+        say("Voir le README pour garder les composants de transcription déjà installés.")
+        sys.exit(1)
     # Un pip trop ancien peut refuser des paquets récents. Cette mise à jour
     # est un simple confort : si elle échoue (réseau lent, coupure), on
     # continue sans rien afficher, l'installation qui suit dira ce qu'il en est.

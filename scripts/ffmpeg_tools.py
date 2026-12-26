@@ -1,7 +1,7 @@
 """Outils partagés pour appeler FFmpeg (détection de silences, découpe, durées).
 
 FFmpeg est cherché d'abord dans le PATH ; à défaut on utilise le binaire
-embarqué par imageio-ffmpeg (installé automatiquement avec moviepy), ce qui
+embarqué par imageio-ffmpeg (installé via requirements.txt), ce qui
 évite d'avoir à l'installer soi-même.
 """
 
@@ -59,7 +59,8 @@ def stream_ffmpeg(args: list[str], on_progress: ProgressCallback = None) -> Iter
     lecture par blocs plutôt que ligne à ligne. Chaque ligne `time=` rencontrée
     est transmise à on_progress sous forme de position en secondes.
     """
-    process = subprocess.Popen(
+    # errors est disponible depuis Python 3.6 ; le lanceur impose Python 3.11+.
+    process = subprocess.Popen(  # nosemgrep: python.lang.compatibility.python36.python36-compatibility-Popen1
         [ffmpeg_path(), "-hide_banner", *args],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,

@@ -18,7 +18,7 @@ Tous les réglages de Libation conviennent : un seul fichier `.m4b` ou `.mp3` av
 
 ### 1. Installez Python (une seule fois)
 
-Téléchargez-le sur [python.org/downloads](https://www.python.org/downloads/) et lancez l'installateur.
+Installez **Python 3.11 ou plus récent** depuis [python.org/downloads](https://www.python.org/downloads/). Pillow 13 exige cette version minimale.
 
 > **Sous Windows, cochez la case « Add python.exe to PATH »** sur le premier écran de l'installateur.
 
