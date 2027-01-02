@@ -1,5 +1,5 @@
 # Nécessaire pour l'application.
 # Installation : pip install -r requirements.txt
-Pillow>=13.0  # versions antérieures : failles connues (pip-audit, osv-scanner)
+Pillow>=13.1.0  # versions antérieures : failles connues (pip-audit, osv-scanner)
 # Fournit un binaire FFmpeg si FFmpeg n'est pas dans le PATH
 imageio-ffmpeg>=0.4.9
